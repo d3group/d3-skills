@@ -32,12 +32,14 @@ def pull(**over):
     return pr
 
 
-def run(data, *args, webhook=None):
+def run(data, *args, webhook=None, reviewers=None):
     f = TMP / f"pr{len(list(TMP.iterdir()))}.json"
     f.write_text(json.dumps(data))
-    env = {k: v for k, v in os.environ.items() if k != "SLACK_WEBHOOK_URL"}
+    env = {k: v for k, v in os.environ.items() if k not in ("SLACK_WEBHOOK_URL", "SLACK_REVIEWERS")}
     if webhook is not None:
         env["SLACK_WEBHOOK_URL"] = webhook
+    if reviewers is not None:
+        env["SLACK_REVIEWERS"] = reviewers
     r = subprocess.run([sys.executable, str(SCRIPT), str(f), *args], capture_output=True, text=True, env=env)
     return r.returncode, r.stdout + r.stderr
 
@@ -75,6 +77,22 @@ def main():
     code, out = run(pull(title="<!channel> fix & <b>"), "--dry-run")
     check("title cannot tag the channel or break the link (&, <, > escaped)",
           "&lt;!channel&gt; fix &amp; &lt;b&gt;" in out and "<!channel>" not in out, out)
+
+    reviewers = "Robimat:U0ROBIN01, NikoStein:ULUTYJ5K4"
+    code, out = run(pull(user={"login": "chrisflath"}), "--dry-run", reviewers=reviewers)
+    check("tags every reviewer for someone else's pull request",
+          code == 0 and out.startswith("<@U0ROBIN01> <@ULUTYJ5K4> New pull request in d3-skills from *chrisflath*"),
+          out)
+    code, out = run(pull(), "--dry-run", reviewers=reviewers)
+    check("does not tag the author of the pull request", "<@ULUTYJ5K4>" in out and "<@U0ROBIN01>" not in out, out)
+    code, out = run(pull(), "--dry-run", reviewers="robimat:U0ROBIN01")
+    check("GitHub logins match in any case", code == 0 and "<@" not in out, out)
+    code, out = run(pull(), "--dry-run", reviewers="")
+    check("no reviewers set: tags nobody", code == 0 and out.startswith("New pull request") and "<@" not in out, out)
+    code, out = run(pull(), "--dry-run", reviewers="junk, x:<!channel>, y:u0lower, NikoStein:ULUTYJ5K4")
+    check("malformed entries are ignored, a Slack ID is upper case letters and digits",
+          code == 0 and out.startswith("<@ULUTYJ5K4> New pull request") and "channel" not in out
+          and "u0lower" not in out, out)
 
     code, out = run(pull())
     check("no webhook set: warns, posts nothing, exit 0", code == 0 and "SLACK_WEBHOOK_URL" in out, out)

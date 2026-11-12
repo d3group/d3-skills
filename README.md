@@ -33,7 +33,8 @@ Skills are then invoked as `/d3-explainer:d3-explainer`, or simply by asking. Up
 
 New versions are announced in #d3_skills on the D3 Slack: when a plugin's version in `.claude-plugin/marketplace.json`
 changes on `main`, `.github/workflows/slack-plugin-updates.yml` posts it there (secret `SLACK_WEBHOOK_URL`). New pull
-requests are posted there too, without tagging the channel (`.github/workflows/slack-pull-requests.yml`).
+requests are posted there too, tagging the reviewers named in the repository variable `SLACK_REVIEWERS`
+(`.github/workflows/slack-pull-requests.yml`).
 
 ## Available Skills
 

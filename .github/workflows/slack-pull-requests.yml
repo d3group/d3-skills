@@ -1,5 +1,6 @@
-# Posts new pull requests to #d3_skills on the D3 Slack (.github/scripts/slack_pull_requests.py), without tagging the
-# channel, so that the author sees it arrived, the maintainers can review and merge, and everyone sees what changes.
+# Posts new pull requests to #d3_skills on the D3 Slack (.github/scripts/slack_pull_requests.py), so that the author
+# sees it arrived, the reviewers can review and merge, and everyone sees what changes. It tags the reviewers from the
+# repository variable SLACK_REVIEWERS ("<github login>:<slack member id>,...", never the author), not the channel.
 # Pull requests from a branch of this repository get the secret SLACK_WEBHOOK_URL; pull requests from forks do not
 # (GitHub withholds secrets from them), so their run only warns. Deliberately not pull_request_target: that would hand
 # the secret to any fork of this public repository. The pull request's fields reach the script as a JSON file, never
@@ -40,6 +41,8 @@ jobs:
       - name: Post the pull request to Slack
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SLACK_REVIEWERS: ${{ vars.SLACK_REVIEWERS }}
         run: |
-          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then file="$RUNNER_TEMP/pr.json"; else file="$GITHUB_EVENT_PATH"; fi
+          file="$GITHUB_EVENT_PATH"
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then file="$RUNNER_TEMP/pr.json"; fi
           python3 .github/scripts/slack_pull_requests.py "$file"

@@ -1,8 +1,10 @@
-"""Post a new pull request on this repository to Slack (#d3_skills), without tagging the channel.
+"""Post a new pull request on this repository to Slack (#d3_skills), tagging the reviewers but not the channel.
 
 Reads a JSON file: the pull_request event payload (action opened, reopened or ready_for_review) or a bare pull
 request from the REST API (a run by hand, posted as new). Draft pull requests are posted once they are ready for review.
 Run by .github/workflows/slack-pull-requests.yml; the webhook comes from the secret SLACK_WEBHOOK_URL.
+The reviewers come from SLACK_REVIEWERS (repository variable), "<github login>:<slack member id>" separated by commas;
+each is tagged unless they opened the pull request themselves.
 
     python3 .github/scripts/slack_pull_requests.py <file.json> [--dry-run]
 
@@ -11,6 +13,7 @@ Standard library only.
 """
 import json
 import os
+import re
 import sys
 import urllib.request
 
@@ -23,6 +26,16 @@ def esc(text):
     return str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
+def reviewer_tags(author):
+    """<@id> for every reviewer in SLACK_REVIEWERS except the author; malformed entries are skipped."""
+    tags = []
+    for entry in os.environ.get("SLACK_REVIEWERS", "").split(","):
+        login, _, slack_id = entry.strip().partition(":")
+        if login and re.fullmatch(r"[A-Z0-9]+", slack_id) and login.lower() != author.lower():
+            tags.append(f"<@{slack_id}>")
+    return tags
+
+
 def plural(n, word):
     return f"{n} {word}" + ("" if n == 1 else "s")
 
@@ -31,7 +44,9 @@ def message(data):
     action, pr = (data.get("action"), data["pull_request"]) if "pull_request" in data else ("opened", data)
     if pr.get("draft"):
         return None
-    head = f"{HEADS.get(action, 'Pull request ' + esc(action))} in d3-skills from *{esc(pr['user']['login'])}*:"
+    author = pr["user"]["login"]
+    head = " ".join([*reviewer_tags(author),
+                     f"{HEADS.get(action, 'Pull request ' + esc(action))} in d3-skills from *{esc(author)}*:"])
     link = f"<{pr['html_url']}|#{pr['number']} {esc(pr['title'])}>"
     parts = []
     if "commits" in pr:
