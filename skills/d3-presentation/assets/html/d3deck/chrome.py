@@ -201,14 +201,15 @@ def uni_agenda(sections, links=None, lang='en', current=None, question='', dark=
     return body
 
 
-def uni_thankyou(text, contact, lang='en', d3=False):
+def uni_thankyou(text, contact, lang='en', d3=False, web='uni-wuerzburg.de'):
     """Abschlussseite: thanks in navy, a navy contact box, grey right half with the seal; d3: the D3 logo next to
-    the university logo."""
+    the university logo. web: the last line of the contact box; '' or None leaves it out."""
     w = uni_words(lang)
     rows = ''.join(f'<div>{c}</div>' for c in contact if c)
+    web_row = f'<div class="uw-web">{web}</div>' if web else ''
     return ((d3_logo(cover=True) if d3 else '') +
             f'<div class="uw-end"></div>{_uw_seal("uw-seal uw-seal-end")}<div class="uw-thx">{text or w["thanks"]}</div>'
-            f'<div class="uw-box uw-contact"><b>{w["contact"]}</b>{rows}<div class="uw-web">uni-wuerzburg.de</div></div>')
+            f'<div class="uw-box uw-contact"><b>{w["contact"]}</b>{rows}{web_row}</div>')
 
 
 def tracker(sections, current):
@@ -313,7 +314,7 @@ body.look-uni .trk{left:700px;top:42px;width:511px}
 /* ── closing slide (Abschlussseite) ── */
 .uw-end{position:absolute;left:625px;top:0;width:655px;height:720px;background:#F2F2F2}
 .uw-thx{position:absolute;left:74px;top:171px;width:514px;height:189px;display:flex;align-items:flex-end;font-size:40px;font-weight:700;line-height:1.15;color:var(--navy)}
-.uw-contact{top:426px;padding:40px 35px 0;box-sizing:border-box;color:#fff;font-size:21px;line-height:1.7}
+.uw-contact{top:426px;height:auto;min-height:245px;padding:40px 35px 24px;box-sizing:border-box;color:#fff;font-size:21px;line-height:1.7}
 .uw-contact b{display:block;font-weight:700;margin-bottom:6px}
 .uw-web{margin-top:4px}
 

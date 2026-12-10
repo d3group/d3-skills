@@ -110,6 +110,10 @@ class Frames(unittest.TestCase):
         self.assertIn('<b>Kontakt</b><div>Ada</div>', h)
         self.assertIn('class="d3-co cov"', h)
         self.assertNotIn('d3-co', chrome.uni_thankyou('Danke', ['Ada'], 'de'))
+        self.assertIn('<div class="uw-web">uni-wuerzburg.de</div>', h)
+        self.assertNotIn('uw-web', chrome.uni_thankyou('', ['Ada'], 'en', web=''))
+        self.assertIn('<div class="uw-web">wiba.uni-wuerzburg.de</div>',
+                      chrome.uni_thankyou('', ['Ada'], 'en', web='wiba.uni-wuerzburg.de'))
 
 
 class Agenda(unittest.TestCase):
