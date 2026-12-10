@@ -81,7 +81,7 @@ Every look is built on the University of Würzburg PowerPoint master (`PPT-Maste
 | `twocol(title, left, right)` | `\twocol` | two boxes of 548 px |
 | `twocoltakeaway(title, left, right, takeaway)` | `\twocoltakeaway` | shorter boxes, takeaway box below |
 | `slide(title, html)` | none | frame and title only; position elements yourself (for example a full-width figure) |
-| `thankyou(text='', contact=None)` | `\thankyouslide` | closing slide: "Thank you" (or `text`) and a navy contact box (`contact`: list of lines; default presenter and chair) |
+| `thankyou(text='', contact=None, web='uni-wuerzburg.de')` | `\thankyouslide` | closing slide: "Thank you" (or `text`) and a navy contact box (`contact`: list of lines; default presenter and chair; `web`: last line, a chair URL or `''` to leave it out; the box grows with its lines) |
 | `references(items, title='')` | none | reference list (Quellenangaben), small, two columns; exempt from the busy-slide warnings and the text-only lint |
 | `appendix()` | `\appendix` | everything after is backup |
 | `backuphome(title='Backup')` | none | hub listing the backup slides by `group`; H jumps here |

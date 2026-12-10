@@ -265,14 +265,16 @@ def slide(title, body, **kw):
     return _add('content', title, body, **kw)
 
 
-def thankyou(text='', contact=None, **kw):
+def thankyou(text='', contact=None, web='uni-wuerzburg.de', **kw):
     """Closing slide after the master's Abschlussseite: text replaces 'Thank you' / 'Vielen Dank', contact lists the
     lines of the navy contact box (default: presenter and chair), for example
-    ['Prof. Dr. A. B.', 'Tel. +49 931 31-0', 'a.b@uni-wuerzburg.de']. The D3 looks add the D3 logo."""
+    ['Prof. Dr. A. B.', 'Tel. +49 931 31-0', 'a.b@uni-wuerzburg.de']. web is the box's last line (default
+    'uni-wuerzburg.de'); pass a chair URL to replace it or '' to leave it out. The box grows with its lines.
+    The D3 looks add the D3 logo."""
     _need_meta()
     m = D.meta
     lines = list(contact) if contact is not None else [m['presenter'], m['chair']]
-    inner = chrome.uni_thankyou(text, lines, m['lang'], d3=m['look'] != 'uni')
+    inner = chrome.uni_thankyou(text, lines, m['lang'], d3=m['look'] != 'uni', web=web)
     return _add('thankyou', _strip(text) or chrome.uni_words(m['lang'])['thanks'], inner, **kw)
 
 
